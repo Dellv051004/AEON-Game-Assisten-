@@ -1,0 +1,22 @@
+AEON : GAME ASSISTEN — PROYEK APK NATIVE (TANPA DEMO & TANPA DUMMY)
+==========================================================================
+Isi paket ini:
+1. app/src/main/assets/index.html
+   - Home screen simulasi & panel uji coba sudah dihapus.
+   - Daftar game dummy bawaan dikosongkan.
+   - Membaca daftar aplikasi terinstal langsung dari HP lewat AndroidBridge.getInstalledApps()
+     dan meluncurkan aplikasi/game asli lewat AndroidBridge.launchPackage(pkg).
+2. app/src/main/AndroidManifest.xml
+   - Sudah menyertakan izin QUERY_ALL_PACKAGES dan SYSTEM_ALERT_WINDOW.
+   - Mengunci orientasi landscape penuh (sensorLandscape).
+3. app/src/main/java/com/aeon/gamespace/MainActivity.kt
+   - Bridge native untuk mengambil daftar aplikasi terinstal di HP & membuka paket game/app.
+   - Mengaktifkan localStorage & pemilih file galeri untuk background kartu.
+4. .github/workflows/build-apk.yml
+   - Bisa mengompilasi file APK secara otomatis di GitHub Actions tanpa perlu PC/laptop.
+
+CARA MEMBUAT FILE .APK (BISA DARI HP VIA GITHUB):
+1. Ekstrak file ZIP ini di HP.
+2. Buat repositori baru di GitHub, lalu unggah semua isi folder ke repositori tersebut.
+3. Buka tab "Actions" di repositori GitHub kamu, pilih workflow "Build AEON Debug APK", lalu tekan "Run workflow".
+4. Setelah selesai (centang hijau), unduh artifact "AEON-Game-Assisten-APK" -> di dalamnya ada "app-debug.apk" siap instal di HP.
