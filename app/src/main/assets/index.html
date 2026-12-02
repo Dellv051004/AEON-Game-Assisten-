@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>AEON : GAME ASSISTEN</title>
+<style>
+  :root {
+    --bg-base: #050608;
+    --surface: #0b0e13;
+    --panel: rgba(14, 18, 25, 0.86);
+    --panel-solid: #0f131b;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.20);
+    --text: #f3f6fb;
+    --text-dim: #8b95a7;
+    --text-muted: #555e70;
+
+    /* Mode Performa Dinamis: SEIMBANG (Default Cyan) */
+    --accent: #00e5ff;
+    --accent-rgb: 0, 229, 255;
+    --accent-soft: rgba(0, 229, 255, 0.14);
+    --accent-glow: rgba(0, 229, 255, 0.36);
+
+    --emerald: #10b981;
+    --cyan: #00e5ff;
+    --crimson: #ff3355;
+
+    --stage-w: 1000px;
+    --stage-h: 540px;
+    --stage-scale: 1;
+    --stage-rot: 0deg;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    touch-action: none;
+  }
+
+  .viewport-root {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #000000;
+  }
+
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--stage-w);
+    height: var(--stage-h);
+    transform: translate(-50%, -50%) rotate(var(--stage-rot)) scale(var(--stage-scale));
+    transform-origin: center center;
+    background: var(--bg-base);
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s;
+  }
+
+  .screen.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* =========================================================
+     STAGE 1: PORTRAIT HOME SCREEN (#050608)
+     ========================================================= */
+  #homeScreen {
+    background: radial-gradient(circle at 50% 34%, rgba(var(--accent-rgb), 0.11), transparent 58%), #050608;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 36px 24px;
+    z-index: 20;
+  }
+
+  .home-top-hud {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .home-clock-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .home-clock {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #f8fafc;
+  }
+
+  .home-date {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  .home-telemetry {
+    display: flex;
+    gap: 10px;
+  }
+
+  .telemetry-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+    padding: 7px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 84px;
+  }
+
+  .telemetry-label {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .telemetry-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .home-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .aeon-launcher-btn {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    background: linear-gradient(155deg, rgba(24, 30, 42, 0.95), rgba(8, 11, 17, 0.98));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.22), inset 0 1px 0 rgba(255,255,255,0.14);
+    animation: launcherBreath 2.8s ease-in-out infinite;
+    transition: transform 0.16s ease;
+  }
+
+  .aeon-launcher-btn:active {
+    transform: scale(0.93);
+  }
+
+  @keyframes launcherBreath {
+    0%, 100% { box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.18), inset 0 1px 0 rgba(255,255,255,0.12); }
+    50% { box-shadow: 0 0 38px rgba(var(--accent-rgb), 0.42), inset 0 1px 0 rgba(255,255,255,0.22); }
+  }
+
+  .home-app-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    color: #eef3fb;
+  }
+
+  .home-hint {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .home-bottom-dock {
+    display: flex;
+    gap: 14px;
+    padding: 8px 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .dock-mini-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+  }
+
+  /* =========================================================
+     STAGE 2: BLACKOUT & MINIMALIST HORIZONTAL LOADING
+     ========================================================= */
+  #loadingScreen {
+    background: #000000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    z-index: 30;
+  }
+
+  .boot-logo-wrap {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .boot-shockwave {
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    opacity: 0;
+    transform: scale(0.6);
+    pointer-events: none;
+  }
+
+  .boot-shockwave.active {
+    animation: shockwavePulse 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes shockwavePulse {
+    0% { opacity: 0.85; transform: scale(0.65); }
+    100% { opacity: 0; transform: scale(1.65); }
+  }
+
+  .boot-frame-a {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+    transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .boot-frame-a.locked {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .boot-core-glyph {
+    opacity: 0;
+    transform: scale(0.45);
+    transform-origin: 50px 58px;
+    transition: opacity 0.32s ease, transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .boot-core-glyph.lit {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 10px var(--accent));
+  }
+
+  .boot-progress-track {
+    width: 220px;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  .boot-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    transition: width 0.12s linear;
+  }
+
+  .boot-status-text {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-weight: 700;
+  }
+
+  /* =========================================================
+     STAGE 3: AEON LOBBY CENTER (HORIZONTAL-FIRST)
+     ========================================================= */
+  #lobbyScreen {
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(var(--accent-rgb), 0.12), transparent 55%),
+      linear-gradient(180deg, #07090e 0%, #050608 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 10;
+  }
+
+  .top-hud {
+    height: 46px;
+    width: 100%;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(8, 11, 16, 0.85);
+    backdrop-filter: blur(12px);
+    z-index: 15;
+    flex-shrink: 0;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hud-logo-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    border-radius: 8px;
+    padding: 4px 10px 4px 6px;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .hud-brand-name {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+  }
+
+  .hud-concept-tag {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(var(--accent-rgb), 0.15);
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .hud-telemetry-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-dim);
+  }
+
+  .hud-stat strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.16s ease;
+  }
+
+  .hud-btn:hover {
+    border-color: rgba(var(--accent-rgb), 0.45);
+    background: rgba(var(--accent-rgb), 0.1);
+  }
+
+  .hud-btn.active-accent {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.14);
+  }
+
+  /* Carousel Area */
+  .lobby-main {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .carousel-track-wrap {
+    position: relative;
+    width: 100%;
+    height: 330px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .carousel-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 64px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(10, 14, 20, 0.78);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s ease;
+  }
+
+  .carousel-nav-btn.prev { left: 16px; }
+  .carousel-nav-btn.next { right: 16px; }
+
+  .carousel-nav-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .carousel-cards {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .game-card {
+    position: absolute;
+    width: 460px;
+    height: 276px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #0d121a;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease, border-color 0.25s ease;
+    cursor: pointer;
+  }
+
+  .game-card.is-center {
+    border-color: rgba(var(--accent-rgb), 0.72);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 32px rgba(var(--accent-rgb), 0.22);
+  }
+
+  .game-card-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .game-card-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(5, 7, 11, 0.12) 0%, rgba(5, 7, 11, 0.55) 55%, rgba(5, 7, 11, 0.94) 100%);
+  }
+
+  .game-card-top {
+    position: relative;
+    z-index: 2;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .game-badge {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--accent);
+  }
+
+  .game-del-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(0, 0, 0, 0.65);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .game-del-btn:hover {
+    border-color: #ff3355;
+    color: #ff3355;
+  }
+
+  .game-card-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .game-title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  .game-pkg {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    font-family: monospace;
+  }
+
+  .launch-chamfer-cta {
+    padding: 9px 16px;
+    background: linear-gradient(135deg, var(--accent), rgba(var(--accent-rgb), 0.72));
+    color: #04070b;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.42);
+  }
+
+  /* Bottom Dock & Single-Layer Performance Switcher */
+  .lobby-bottom-bar {
+    height: 62px;
+    width: 100%;
+    padding: 0 24px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 15;
+    flex-shrink: 0;
+  }
+
+  .side-b-summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .side-b-chip {
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+
+  .mode-switcher-single {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(14, 18, 26, 0.92);
+    border: 1px solid var(--border-strong);
+  }
+
+  .mode-pill-btn {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s ease;
+  }
+
+  .mode-pill-btn.active[data-mode="HEMAT"] {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.65);
+    color: #34d399;
+  }
+
+  .mode-pill-btn.active[data-mode="SEIMBANG"] {
+    background: rgba(0, 229, 255, 0.16);
+    border-color: rgba(0, 229, 255, 0.65);
+    color: #22d3ee;
+  }
+
+  .mode-pill-btn.active[data-mode="XTREME"] {
+    background: rgba(255, 51, 85, 0.18);
+    border-color: rgba(255, 51, 85, 0.72);
+    color: #fb7185;
+  }
+
+  .drawer-toggle-float {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    background: rgba(var(--accent-rgb), 0.12);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+  }
+
+  /* Frosted-Glass 3-Column Tactical Tuning Drawer */
+  .tuning-drawer {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 66px;
+    height: 290px;
+    border-radius: 16px;
+    background: rgba(11, 15, 22, 0.90);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.75);
+    padding: 14px 18px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 22;
+  }
+
+  .tuning-drawer.open {
+    display: flex;
+  }
+
+  .tuning-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 8px;
+  }
+
+  .tuning-cols {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  .tuning-col {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tuning-col-title {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text);
+    padding: 4px 0;
+  }
+
+  .switch-mini {
+    width: 36px;
+    height: 20px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.08);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+
+  .switch-mini.on {
+    background: rgba(var(--accent-rgb), 0.35);
+    border-color: var(--accent);
+  }
+
+  .switch-mini::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.18s;
+  }
+
+  .switch-mini.on::after {
+    transform: translateX(16px);
+    background: var(--accent);
+  }
+
+  /* Modal Tambah Game / Aplikasi Terinstal */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.76);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 560px;
+    max-height: 430px;
+    border-radius: 16px;
+    background: #0d121a;
+    border: 1px solid rgba(var(--accent-rgb), 0.4);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .installed-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .installed-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .btn-add-pkg {
+    padding: 5px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--accent);
+    background: rgba(var(--accent-rgb), 0.14);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+    /* =========================================================
+     STAGE 4: IN-GAME ARENA & STRICT 3-STATE OVERLAY
+     (CLOSED -> DIAL_ONLY -> EXPANDED)
+     ========================================================= */
+  #gameArenaScreen {
+    background: #06090f;
+    z-index: 25;
+  }
+
+  .arena-backdrop-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.34;
+    filter: saturate(1.15) contrast(1.08);
+    transition: filter 0.25s ease;
+  }
+
+  .arena-top-bar {
+    position: relative;
+    z-index: 5;
+    height: 44px;
+    padding: 0 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(6, 9, 14, 0.72);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .arena-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+
+  .arena-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .arena-center-hud {
+    position: relative;
+    z-index: 4;
+    height: calc(100% - 44px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .arena-game-title {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85);
+  }
+
+  .arena-state-readout {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    color: var(--accent);
+  }
+
+  /* Floating Shortcut Button (36x36px, free 2D drag, no auto-snap, dims after 2.5s) */
+  .floating-shortcut-btn {
+    position: absolute;
+    left: 24px;
+    top: 190px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(18, 22, 29, 0.92);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.42);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    cursor: pointer;
+    opacity: 1;
+    transition: opacity 0.35s ease, transform 0.14s ease;
+  }
+
+  .floating-shortcut-btn.idle-dim {
+    opacity: 0.24;
+  }
+
+  .floating-shortcut-btn.hidden-by-overlay {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Overlay Root Container */
+  .aeon-overlay-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    pointer-events: none;
+  }
+
+  .aeon-overlay-layer.state-closed {
+    pointer-events: none;
+  }
+
+  .aeon-overlay-layer.state-dial-only,
+  .aeon-overlay-layer.state-expanded {
+    pointer-events: auto;
+  }
+
+  /* CORE FLIP (84x84px) */
+  .core-flip-wrap {
+    position: absolute;
+    top: 50%;
+    width: 84px;
+    height: 84px;
+    transform: translateY(-50%);
+    perspective: 720px;
+    display: none;
+    z-index: 38;
+  }
+
+  .aeon-overlay-layer.state-dial-only .core-flip-wrap,
+  .aeon-overlay-layer.state-expanded .core-flip-wrap {
+    display: block;
+  }
+
+  .core-flip-wrap.dock-right {
+    right: -42px;
+  }
+
+  .core-flip-wrap.dock-left {
+    left: -42px;
+  }
+
+  .core-flip-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.66s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  .core-flip-card.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  .core-flip-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #171c23;
+    box-shadow: inset 0 0 0 1.5px var(--accent), 0 8px 26px rgba(0, 0, 0, 0.72);
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .core-flip-face.back {
+    transform: rotateY(180deg);
+  }
+
+  .flip-halo-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(var(--accent-rgb), 0.55);
+    background: rgba(10, 14, 20, 0.88);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .core-flip-wrap.dock-right .flip-halo-btn {
+    left: 7px;
+  }
+
+  .core-flip-wrap.dock-left .flip-halo-btn {
+    right: 7px;
+  }
+
+  /* ROULET (328x328px) */
+  .roulet-disc {
+    position: absolute;
+    top: 50%;
+    width: 328px;
+    height: 328px;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, #11151b 24%, #181e26 68%, #1d242e 100%);
+    border: 1.5px solid rgba(var(--accent-rgb), 0.45);
+    box-shadow: 0 14px 45px rgba(0, 0, 0, 0.82);
+    transform: translateY(-50%);
+    display: none;
+    overflow: hidden;
+    z-index: 36;
+  }
+
+  .aeon-overlay-layer.state-dial-only .roulet-disc,
+  .aeon-overlay-layer.state-expanded .roulet-disc {
+    display: block;
+  }
+
+  .roulet-disc.dock-right {
+    right: -164px;
+  }
+
+  .roulet-disc.dock-left {
+    left: -164px;
+  }
+
+  .roulet-slot-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    margin-left: -23px;
+    margin-top: -23px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(18, 23, 30, 0.92);
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .roulet-slot-btn.is-active {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.45);
+  }
+
+  .apex-pointer-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: rgba(12, 16, 22, 0.92);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    z-index: 39;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .aeon-overlay-layer.state-dial-only .apex-pointer-btn,
+  .aeon-overlay-layer.state-expanded .apex-pointer-btn {
+    display: flex;
+  }
+
+  .roulet-disc.dock-right ~ .apex-pointer-btn {
+    right: 168px;
+  }
+
+  .roulet-disc.dock-left ~ .apex-pointer-btn {
+    left: 168px;
+  }
+
+  /* POD PANEL (244x328px) */
+  .pod-panel {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 244px;
+    height: 328px;
+    border-radius: 16px;
+    background: rgba(17, 21, 28, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.82);
+    padding: 12px;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 37;
+  }
+
+  .aeon-overlay-layer.state-expanded .pod-panel {
+    display: flex;
+  }
+
+  .pod-panel.dock-right {
+    right: 204px;
+  }
+
+  .pod-panel.dock-left {
+    left: 204px;
+  }
+
+  .pod-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 8px;
+  }
+
+  .pod-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+
+  .pod-ctrl-btns {
+    display: flex;
+    gap: 5px;
+  }
+
+  .pod-icon-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .pod-body {
+    flex: 1;
+    padding: 10px 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pod-mode-btn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .pod-mode-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.14);
+  }
+
+  .pod-gauges {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+  }
+
+  .pod-gauge-val {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .pod-gauge-lbl {
+    font-size: 9px;
+    color: var(--text-dim);
+  }
+</style>
+</head>
+<body>
+<div class="viewport-root" id="viewportRoot">
+  <div class="stage" id="stage">
+
+    <!-- STAGE 1: PORTRAIT HOME SCREEN -->
+    <section id="homeScreen" class="screen active">
+      <div class="home-top-hud">
+        <div class="home-clock-block">
+          <div class="home-clock" id="homeClock">02:35</div>
+          <div class="home-date" id="homeDate">KAMIS, 3 DES 2026</div>
+        </div>
+        <div class="home-telemetry">
+          <div class="telemetry-pill">
+            <span class="telemetry-label">RAM FREE</span>
+            <span class="telemetry-val">5.4 GB</span>
+          </div>
+          <div class="telemetry-pill">
+            <span class="telemetry-label">TEMP</span>
+            <span class="telemetry-val">36.8°C</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-center">
+        <button type="button" class="aeon-launcher-btn" id="btnLaunchAeon" aria-label="Buka AEON Game Assisten">
+          <svg width="52" height="52" viewBox="0 0 100 100" fill="none">
+            <polygon points="50,10 88,84 68,84 50,48 32,84 12,84" stroke="var(--accent)" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M50 56V70M43 63H57" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="home-app-title">AEON : GAME ASSISTEN</div>
+        <div class="home-hint">Ketuk ikon AEON untuk memulai sistem</div>
+      </div>
+
+      <div class="home-bottom-dock">
+        <div class="dock-mini-icon">SYS</div>
+        <div class="dock-mini-icon">NET</div>
+        <div class="dock-mini-icon">AUD</div>
+        <div class="dock-mini-icon">HUD</div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: BLACKOUT & MINIMALIST HORIZONTAL LOADING -->
+    <section id="loadingScreen" class="screen">
+      <div class="boot-logo-wrap">
+        <div class="boot-shockwave" id="bootShockwave"></div>
+        <svg width="104" height="104" viewBox="0 0 100 100" fill="none">
+          <g class="boot-frame-a" id="bootFrameA">
+            <polygon points="50,10 88,84 68,84 50,48 32,84 12,84" stroke="#f8fafc" stroke-width="5" stroke-linejoin="round"/>
+          </g>
+          <g class="boot-core-glyph" id="bootCoreGlyph">
+            <circle cx="50" cy="64" r="10" fill="rgba(0,229,255,0.14)" stroke="var(--accent)" stroke-width="2.5"/>
+            <path id="bootGlyphPath" d="M50 59V69M45 64H55" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <div class="boot-progress-track">
+        <div class="boot-progress-fill" id="bootProgressFill"></div>
+      </div>
+      <div class="boot-status-text" id="bootStatusText">INITIALIZING AEON ENGINE...</div>
+    </section>
+
+    <!-- STAGE 3: AEON LOBBY CENTER -->
+    <section id="lobbyScreen" class="screen">
+      <header class="top-hud">
+        <div class="hud-left">
+          <button type="button" class="hud-logo-btn" id="btnCycleConcept" title="Ganti Konsep Logo AEON">
+            <svg width="20" height="20" viewBox="0 0 100 100" fill="none">
+              <polygon points="50,12 86,84 67,84 50,50 33,84 14,84" stroke="var(--accent)" stroke-width="7" stroke-linejoin="round"/>
+              <circle cx="50" cy="66" r="8" fill="var(--accent)"/>
+            </svg>
+            <span class="hud-brand-name">AEON</span>
+            <span class="hud-concept-tag" id="conceptLabel">HYPER-APEX</span>
+          </button>
+
+          <div class="hud-telemetry-strip">
+            <span class="hud-stat">CPU/GPU <strong id="hudCpu">44%</strong></span>
+            <span class="hud-stat">SUHU <strong id="hudTemp">37°C</strong></span>
+            <span class="hud-stat">BAT <strong id="hudBat">88%</strong></span>
+            <span class="hud-stat">PING <strong id="hudPing">16ms</strong></span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button type="button" class="hud-btn active-accent" id="btnToggleDialSide">DIAL: <span id="dialSideLabel">KANAN</span></button>
+          <button type="button" class="hud-btn" id="btnOpenAddGame">+ GAME</button>
+          <button type="button" class="hud-btn active-accent" id="btnToggleSfx">SFX: <span id="sfxLabel">ON</span></button>
+          <button type="button" class="hud-btn" id="btnBackToHome">HOME</button>
+        </div>
+      </header>
+
+      <main class="lobby-main">
+        <div class="carousel-track-wrap" id="carouselTrackWrap">
+          <button type="button" class="carousel-nav-btn prev" id="btnPrevGame" aria-label="Game Sebelumnya">‹</button>
+          <div class="carousel-cards" id="carouselCards"></div>
+          <button type="button" class="carousel-nav-btn next" id="btnNextGame" aria-label="Game Berikutnya">›</button>
+        </div>
+      </main>
+
+      <!-- Frosted-Glass 3-Column Tactical Tuning Drawer -->
+      <div class="tuning-drawer" id="tuningDrawer">
+        <div class="tuning-header">
+          <strong style="font-size:12px; letter-spacing:0.12em; color:var(--accent);" id="tuningGameTitle">PROFIL TAKTIS // GAME</strong>
+          <button type="button" class="hud-btn" id="btnCloseDrawer">TUTUP ✕</button>
+        </div>
+        <div class="tuning-cols">
+          <div class="tuning-col">
+            <div class="tuning-col-title">01 // Performa & Termal</div>
+            <div class="toggle-row"><span>Mode Boost Inti</span><div class="switch-mini on" data-prof="boost"></div></div>
+            <div class="toggle-row"><span>Pendingin Adaptif</span><div class="switch-mini on" data-prof="thermal"></div></div>
+          </div>
+          <div class="tuning-col">
+            <div class="tuning-col-title">02 // Sentuh & Visual</div>
+            <div class="toggle-row"><span>Sentuh Pro</span><div class="switch-mini on" data-prof="touchPro"></div></div>
+            <div class="toggle-row"><span>Anti-Mistouch Tepi</span><div class="switch-mini" data-prof="antiMistouch"></div></div>
+          </div>
+          <div class="tuning-col">
+            <div class="tuning-col-title">03 // Jaringan & Audio</div>
+            <div class="toggle-row"><span>Blokir Notif (DND)</span><div class="switch-mini on" data-prof="dnd"></div></div>
+            <div class="toggle-row"><span>Prioritas Latensi</span><div class="switch-mini on" data-prof="lowPing"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="lobby-bottom-bar">
+        <div class="side-b-summary">
+          <span class="side-b-chip" id="sideBInfo">SISI B DIAL: 3 APP TERSEMAT</span>
+        </div>
+
+        <div class="mode-switcher-single" id="modeSwitcher">
+          <button type="button" class="mode-pill-btn" data-mode="HEMAT">+ HEMAT</button>
+          <button type="button" class="mode-pill-btn active" data-mode="SEIMBANG">◈ SEIMBANG</button>
+          <button type="button" class="mode-pill-btn" data-mode="XTREME">× XTREME</button>
+        </div>
+
+        <button type="button" class="drawer-toggle-float" id="btnToggleDrawer">TUNING ^</button>
+      </footer>
+
+      <!-- Modal Tambah Game / Aplikasi Terinstal di Perangkat -->
+      <div class="modal-backdrop" id="addGameModal">
+        <div class="modal-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:12px; letter-spacing:0.14em; color:var(--accent);">TAMBAH GAME / APLIKASI TERINSTAL</strong>
+            <button type="button" class="hud-btn" id="btnCloseAddModal">✕</button>
+          </div>
+          <div class="installed-list" id="installedAppsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 4: LIVE IN-GAME ARENA & STRICT 3-STATE OVERLAY -->
+    <section id="gameArenaScreen" class="screen">
+      <img class="arena-backdrop-art" id="arenaBackdropArt" alt="Arena Backdrop">
+      <div class="arena-top-bar">
+        <div class="arena-live-badge">
+          <span class="arena-dot"></span>
+          <span id="arenaModeLabel">AEON IN-GAME // SEIMBANG</span>
+        </div>
+        <button type="button" class="hud-btn" id="btnExitArena">KELUAR KE LOBBY</button>
+      </div>
+
+      <div class="arena-center-hud">
+        <div class="arena-game-title" id="arenaGameTitle">MOBILE LEGENDS: BANG BANG</div>
+        <div class="arena-state-readout" id="arenaStateReadout">OVERLAY: CLOSED</div>
+      </div>
+
+      <!-- Floating Shortcut Button (36x36px) -->
+      <button type="button" class="floating-shortcut-btn" id="floatingShortcutBtn" title="Buka Overlay AEON">
+        <span id="floatGlyph">◈</span>
+      </button>
+
+      <!-- Strict 3-State Overlay Container -->
+      <div class="aeon-overlay-layer state-closed" id="aeonOverlayLayer">
+        <!-- ROULET (328x328px) -->
+        <div class="roulet-disc dock-right" id="rouletDisc">
+          <div id="rouletSlotsContainer"></div>
+        </div>
+
+        <!-- CORE FLIP (84x84px) -->
+        <div class="core-flip-wrap dock-right" id="coreFlipWrap">
+          <div class="core-flip-card" id="coreFlipCard">
+            <div class="core-flip-face front" id="coreFlipFront">
+              <span style="font-size:15px; font-weight:900; color:var(--accent);" id="flipModeSymbol">◈</span>
+            </div>
+            <div class="core-flip-face back" id="coreFlipBack">
+              <span style="font-size:9px; font-weight:800; letter-spacing:0.12em; color:var(--accent);">APPS</span>
+            </div>
+          </div>
+          <button type="button" class="flip-halo-btn" id="btnFlipSide" title="Flip Sisi AEON / APPS">⇄</button>
+        </div>
+
+        <!-- Apex Toggle Button -->
+        <button type="button" class="apex-pointer-btn" id="apexPointerBtn" title="Toggle POD">‹</button>
+
+        <!-- POD PANEL (244x328px) -->
+        <aside class="pod-panel dock-right" id="podPanel">
+          <div class="pod-top-row">
+            <span class="pod-title" id="podActiveTitle">MODE PERFORMA</span>
+            <div class="pod-ctrl-btns">
+              <button type="button" class="pod-icon-btn" id="podPrevBtn" title="Slot Sebelumnya">‹</button>
+              <button type="button" class="pod-icon-btn" id="podNextBtn" title="Slot Berikutnya">›</button>
+              <button type="button" class="pod-icon-btn" id="podFoldBtn" title="Lipat ke Dial">_</button>
+              <button type="button" class="pod-icon-btn" id="podCloseBtn" title="Tutup Overlay">✕</button>
+            </div>
+          </div>
+
+          <div class="pod-body" id="podBody"></div>
+
+          <div class="pod-gauges">
+            <div><div class="pod-gauge-val" id="podCpuVal">46%</div><div class="pod-gauge-lbl">CPU</div></div>
+            <div><div class="pod-gauge-val" id="podGpuVal">52%</div><div class="pod-gauge-lbl">GPU</div></div>
+            <div><div class="pod-gauge-val" id="podTempVal">37°C</div><div class="pod-gauge-lbl">SUHU</div></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  const STAGE_W = 1000;
+  const STAGE_H = 540;
+
+  const CONCEPTS = ['HYPER-APEX', 'AEON CORE', 'KINETIC DIAL', 'INFINITY FOLD'];
+  const MODE_THEME = {
+    HEMAT:    { accent: '#10b981', rgb: '16, 185, 129', glyph: '+' },
+    SEIMBANG: { accent: '#00e5ff', rgb: '0, 229, 255',  glyph: '◈' },
+    XTREME:   { accent: '#ff3355', rgb: '255, 51, 85', glyph: '×' }
+  };
+
+  const AEON_FEATURES = [
+    { id: 'perf',      name: 'Mode Performa', icon: '⚡' },
+    { id: 'dnd',       name: 'Anti Gangguan',  icon: '🔕' },
+    { id: 'vision',    name: 'Filter Visual',
